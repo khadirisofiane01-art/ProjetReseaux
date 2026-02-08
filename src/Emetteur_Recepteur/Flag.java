@@ -1,28 +1,39 @@
 package Emetteur_Recepteur;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 public enum Flag {
-	SYN(0),
-	ACK(1),
-	FIN(2),
-	RST(3);
-	
-	private final int code;
+	SYN(0b1000),
+	ACK(0b0100),
+	FIN(0b0010),
+	RST(0b0001);
 
-    Flag(int code) {
-        this.code = code;
-    }
-    
-    public static Flag getFlag(int code) {
-    	switch(code) {
-	    	case 0: return Flag.SYN;
-	    	case 1: return Flag.ACK;
-	    	case 2: return Flag.FIN;
-	    	case 3: return Flag.RST;
-	    	default: return Flag.SYN; 
-    	}
-    }
+	private final int bit;
 
-    public int getCode() {
-        return code;
-    }
+	Flag(int bit) {
+		this.bit = bit;
+	}
+
+	public int getBit() {
+		return bit;
+	}
+
+	public static int toMask(Set<Flag> flags) {
+		int mask = 0;
+		for (Flag f : flags) {
+			mask |= f.bit;
+		}
+		return mask;
+	}
+
+	public static Set<Flag> fromMask(int mask) {
+		Set<Flag> flags = EnumSet.noneOf(Flag.class);
+		for (Flag f : values()) {
+			if ((mask & f.bit) != 0) {
+				flags.add(f);
+			}
+		}
+		return flags;
+	}
 }
